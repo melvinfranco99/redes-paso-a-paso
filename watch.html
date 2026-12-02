@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Short · Redes paso a paso</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2322d3ee'/></svg>">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/app.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/load.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="./"><i></i>Redes paso a paso</a>
+  <span class="sp"></span>
+  <button class="btn themebtn" onclick="toggleTheme()"></button>
+</header>
+<button class="btn exitrec" onclick="setRec(false)">Salir (Esc)</button>
+<main class="wrap">
+  <div class="watch">
+    <div class="pbox">
+      <div class="pframe" id="pframe"><div class="stage" id="stage"></div></div>
+      <div class="ctrls">
+        <button class="btn pri" id="bplay" aria-label="Reproducir">▶</button>
+        <button class="btn" id="bprev" aria-label="Escena anterior">⏮</button>
+        <button class="btn" id="bnext" aria-label="Escena siguiente">⏭</button>
+        <input type="range" class="scrub" id="scrub" min="0" max="1000" value="0" aria-label="Posición">
+        <span class="time" id="time">0:00 / 0:00</span>
+        <select class="btn" id="rate" aria-label="Velocidad"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select>
+        <button class="btn" id="brec" title="Pantalla completa sin controles para grabar la pantalla">⏺ Modo grabar</button>
+      </div>
+    </div>
+    <div class="info" id="info"></div>
+  </div>
+</main>
+<script>
+numberShorts(); updThemeBtn();
+const q = new URLSearchParams(location.search);
+const RENDER = q.get('render') === '1';
+let s = SHORTS.find(x => x.id === q.get('id')) || SHORTS[0];
+const idx = SHORTS.indexOf(s); const next = SHORTS[idx + 1], prev = SHORTS[idx - 1];
+document.title = strip(s.title) + ' · Redes paso a paso';
+const stage = document.getElementById('stage'), frame = document.getElementById('pframe');
+const P = new Player(stage, s, { nextTitle: next && next.m === s.m ? next.title : (next ? next.title : '') });
+function fit() {
+  let H;
+  if (RENDER) { frame.style.width = '1080px'; frame.style.height = '1920px'; stage.style.transform = 'none'; return; }
+  if (document.body.classList.contains('rec')) H = Math.min(innerHeight, innerWidth * 16 / 9);
+  else H = Math.min(innerHeight - 150, (innerWidth < 860 ? innerWidth - 48 : 560) * 16 / 9);
+  const W = H * 9 / 16; frame.style.width = W + 'px'; frame.style.height = H + 'px'; stage.style.transform = `scale(${W / 1080})`;
+}
+addEventListener('resize', fit);
+if (RENDER) {
+  document.body.innerHTML = ''; document.body.appendChild(stage); document.body.style.margin = 0; document.body.style.overflow = 'hidden';
+  window.__P = P; window.__dur = P.total; window.__starts = P.starts; window.__durs = P.scenes.map(x => x.d);
+  window.__seek = t => P.seek(t);
+  window.__ready = document.fonts.ready.then(() => { P.seek(0); return true; });
+} else {
+  fit();
+  const bplay = document.getElementById('bplay'), scrub = document.getElementById('scrub'), time = document.getElementById('time');
+  const setBtn = () => { bplay.textContent = P.playing ? '⏸' : '▶'; bplay.setAttribute('aria-label', P.playing ? 'Pausa' : 'Reproducir'); };
+  P.onTime = t => { scrub.value = Math.round(t / P.total * 1000); time.textContent = fmt(t) + ' / ' + fmt(P.total); };
+  P.onEnd = () => { setBtn(); au.pause(); };
+  // narración sincronizada
+  const au = new Audio('audio/' + s.id + '.m4a'); au.preload = 'auto';
+  const syncAu = () => { if (Math.abs(au.currentTime - P.t) > .25) au.currentTime = P.t; };
+  const _play = P.play.bind(P), _pause = P.pause.bind(P);
+  P.play = () => { _play(); au.playbackRate = P.rate || 1; au.currentTime = P.t; au.play().catch(() => { }); };
+  P.pause = () => { _pause(); au.pause(); };
+  const _onT = P.onTime; P.onTime = t => { _onT(t); if (P.playing) syncAu(); };
+  const toggle = () => { P.playing ? P.pause() : P.play(); setBtn(); };
+  bplay.onclick = toggle; frame.onclick = toggle;
+  scrub.oninput = () => { preview = false; P.seek(scrub.value / 1000 * P.total); au.currentTime = P.t; };
+  document.getElementById('bprev').onclick = () => { const i = P.sceneAt(P.t); P.seek(P.t - P.starts[i] > 1 ? P.starts[i] : P.starts[Math.max(0, i - 1)]); };
+  document.getElementById('bnext').onclick = () => { const i = P.sceneAt(P.t); P.seek(P.starts[Math.min(P.scenes.length - 1, i + 1)]); };
+  document.getElementById('rate').onchange = e => { P.rate = +e.target.value; au.playbackRate = P.rate; };
+  const bmute = document.createElement('button'); bmute.className = 'btn'; bmute.textContent = '🔊 Voz'; bmute.setAttribute('aria-label', 'Silenciar voz');
+  bmute.onclick = () => { au.muted = !au.muted; bmute.textContent = au.muted ? '🔇 Voz' : '🔊 Voz'; }; document.querySelector('.ctrls').appendChild(bmute);
+  window.setRec = on => { document.body.classList.toggle('rec', on); fit(); if (on) { P.seek(0); setTimeout(() => { P.play(); setBtn(); }, 1500); } };
+  document.getElementById('brec').onclick = () => setRec(true);
+  addEventListener('keydown', e => { if (e.key === 'Escape') setRec(false); if (e.key === ' ' && e.target.tagName !== 'INPUT') { e.preventDefault(); toggle(); } if (e.key === 'ArrowRight') document.getElementById('bnext').click(); if (e.key === 'ArrowLeft') document.getElementById('bprev').click(); });
+  let preview = true; document.fonts.ready.then(() => { P.seek(Math.min(1.5, P.total - .1)); scrub.value = 0; time.textContent = '0:00 / ' + fmt(P.total); });
+  const _pl2 = P.play; P.play = () => { if (preview) { preview = false; P.seek(0); } _pl2(); };
+  // panel de información
+  const m = MODULES.find(m => m.id === s.m) || {};
+  const same = SHORTS.filter(x => x.m === s.m);
+  const scr = scriptOf(s).map((sc, i) => `<span class="sn">ESCENA ${i + 1}${sc.t ? ' · ' + esc(sc.t) : ''}</span>${sc.lines.map(l => `<p>${md(l)}</p>`).join('')}`).join('');
+  document.getElementById('info').innerHTML = `
+    <div class="kick">${esc(m.name || '')} · Short #${s.num} de ${same.length} · ${fmt(P.total)}</div>
+    <h1>${md(s.title)}</h1>
+    <p style="color:var(--mut);line-height:1.5">${md(s.desc || '')}</p>
+    <div class="navsc">
+      ${prev ? `<a class="btn" href="?id=${prev.id}">← ${esc(strip(prev.title))}</a>` : ''}
+      ${next ? `<a class="btn pri" href="?id=${next.id}">${esc(strip(next.title))} →</a>` : ''}
+    </div>
+    <div class="box"><h3>🎬 Vídeo MP4 (1080×1920)</h3><div id="mp4"><a class="btn" href="videos/${s.id}.mp4" download>⬇ Descargar MP4</a> <span style="color:var(--mut);font-size:14px">Con narración en castellano. Listo para subir a Instagram Reels / YouTube Shorts / TikTok.</span> <a class="btn" href="audio/${s.id}.m4a" download>⬇ Solo la voz (M4A)</a></div></div>
+    <div class="box"><h3>📝 Texto para publicar <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('post').innerText);this.textContent='¡Copiado!'">Copiar</button></h3><div id="post" style="white-space:pre-wrap;font-size:14px;color:var(--mut)">${esc(postText(s))}</div></div>
+    <div class="box script"><h3>🎙️ Guion (por si quieres ponerle voz)</h3>${scr}</div>
+    <div class="box"><h3>📚 ${esc(m.name || '')}</h3><div class="minilist">${same.map(x => `<a href="?id=${x.id}" class="${x === s ? 'on' : ''}">#${x.num} · ${esc(strip(x.title))}</a>`).join('')}</div></div>`;
+}
+</script>
+</body>
+</html>

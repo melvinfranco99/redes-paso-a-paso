@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redes paso a paso · Shorts para aprender redes informáticas</title>
+<meta name="description" content="Serie de vídeos cortos (Shorts/Reels) para aprender redes desde cero hasta nivel profesional: IP, TCP/IP, cables, WiFi, Bluetooth, WAN, CG-NAT, comandos Linux, tcpdump, Wireshark, iptables y nftables.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2322d3ee'/></svg>">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/app.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/load.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="./"><i></i>Redes paso a paso</a>
+  <span class="sp"></span>
+  <a class="btn" href="#como">Cómo usarlo</a>
+  <button class="btn themebtn" onclick="toggleTheme()"></button>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <h1>Aprende <span>redes informáticas</span><br>en vídeos de 60 segundos</h1>
+    <p>Una serie completa de shorts verticales (Instagram Reels, YouTube Shorts, TikTok) para pasar de cero a trabajar en redes: direcciones IP, el modelo TCP/IP capa a capa, cables y conectores reales, WiFi, Bluetooth, WAN, CG-NAT, el viaje completo de un paquete, comandos de Linux con tcpdump y Wireshark, y firewalls con iptables y nftables. Además, una serie solo de ejemplos prácticos.</p>
+    <div class="stats" id="stats"></div>
+    <input class="search" id="q" type="search" placeholder="Buscar: subnetting, ARP, fibra, iptables…" aria-label="Buscar shorts">
+    <nav class="modnav" id="modnav" aria-label="Módulos"></nav>
+  </section>
+  <div id="mods"></div>
+  <section class="mod" id="como">
+    <h2><i style="background:var(--gr)"></i>Cómo usar estos shorts</h2>
+    <div class="box">
+      <p><b>1. Descarga el MP4</b> de cada short (1080×1920, 30 fps, con narración en castellano) desde su página y súbelo directamente a Reels, Shorts o TikTok.</p>
+      <p><b>2. ¿Prefieres tu propia voz?</b> Cada short incluye su guion escena a escena, el audio de la narración por separado y el texto con hashtags listo para copiar.</p>
+      <p><b>3. Modo grabar:</b> el reproductor tiene un modo a pantalla completa sin controles por si prefieres grabar la pantalla.</p>
+      <p><b>4. Orden recomendado:</b> Fundamentos → IP → TCP/IP → LAN → Cables → WiFi → Bluetooth → WAN → Seguridad → Linux Lab → Firewall → Ejemplos → Trabajar en redes.</p>
+    </div>
+  </section>
+  <footer>Redes paso a paso · Todo el contenido es animación generada por código (HTML + SVG), sin imágenes externas.</footer>
+</main>
+<script>
+numberShorts(); updThemeBtn();
+const tot = SHORTS.reduce((a, s) => a + s.dur, 0);
+document.getElementById('stats').innerHTML = `<div class="stat"><b>${SHORTS.length}</b><span>shorts</span></div><div class="stat"><b>${MODULES.length}</b><span>módulos</span></div><div class="stat"><b>${Math.round(tot / 60)} min</b><span>de contenido</span></div><div class="stat"><b>${SHORTS.reduce((a, s) => a + s.s.length, 0)}</b><span>escenas animadas</span></div>`;
+document.getElementById('modnav').innerHTML = MODULES.map(m => `<a href="#m-${m.id}">${esc(m.short)}</a>`).join('');
+function render(filter = '') {
+  const f = filter.trim().toLowerCase();
+  document.getElementById('mods').innerHTML = MODULES.map(m => {
+    const list = SHORTS.filter(s => s.m === m.id && (!f || (strip(s.title) + ' ' + (s.desc || '') + ' ' + (s.tags || []).join(' ')).toLowerCase().includes(f)));
+    if (!list.length) return '';
+    return `<section class="mod" id="m-${m.id}"><h2><i style="background:${col(m.c)}"></i>${esc(m.name)}</h2><p>${esc(m.desc)} · ${list.length} shorts</p><div class="cards">${list.map(s => `
+      <a class="sc" href="watch.html?id=${s.id}"><div class="thumb"><div class="ph">${md(s.title)}</div><img src="posters/${s.id}.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="dur">${fmt(s.dur)}</span></div>
+      <div class="meta"><div class="n">${esc(m.short)} #${s.num}</div><div class="t">${esc(strip(s.title))}</div></div></a>`).join('')}</div></section>`;
+  }).join('') || '<p style="color:var(--mut)">Nada encontrado.</p>';
+}
+render();
+document.getElementById('q').addEventListener('input', e => render(e.target.value));
+</script>
+</body>
+</html>

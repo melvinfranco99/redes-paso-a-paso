@@ -1,0 +1,13 @@
+MOD({ id: 'fund', name: 'Fundamentos de redes', short: 'Fundamentos', c: 'cy', desc: 'Qué es una red, tipos, topologías, dispositivos, velocidades y los modelos OSI y TCP/IP.' });
+MOD({ id: 'ip', name: 'Direccionamiento IP', short: 'IP', c: 'bl', desc: 'IPv4 en binario, máscaras, CIDR, subnetting, IPs especiales, IPv6, NAT, CG-NAT, DHCP y DNS.' });
+MOD({ id: 'tcpip', name: 'Modelo TCP/IP capa a capa', short: 'TCP/IP', c: 'vi', desc: 'Transporte y aplicación: TCP, UDP, puertos, handshake, HTTP, TLS, correo, SSH, QUIC…' });
+MOD({ id: 'lan', name: 'Ethernet, switches y VLAN', short: 'LAN', c: 'gr', desc: 'La capa de enlace: tramas, MAC, ARP, switches, VLAN, trunks, STP y dominios.' });
+MOD({ id: 'cables', name: 'Cables y conectores de la vida real', short: 'Cables', c: 'or', desc: 'UTP, RJ45, T568A/B, fibra, SFP, coaxial, rosetas, racks, PoE… y dónde se enchufa cada cosa.' });
+MOD({ id: 'wifi', name: 'WiFi a fondo', short: 'WiFi', c: 'cy', desc: 'Estándares, bandas, canales, seguridad, APs, roaming, mesh, señal e interferencias.' });
+MOD({ id: 'pan', name: 'Bluetooth y redes personales', short: 'Bluetooth', c: 'bl', desc: 'Bluetooth clásico y BLE, emparejamiento, perfiles, NFC, Zigbee, Thread y redes móviles.' });
+MOD({ id: 'wan', name: 'WAN, ISP e Internet', short: 'WAN', c: 'pk', desc: 'Cómo llega Internet a casa, routing, BGP, CG-NAT, VPN, latencia y el viaje completo cliente → servidor.' });
+MOD({ id: 'sec', name: 'Seguridad de red', short: 'Seguridad', c: 'rd', desc: 'Firewalls, DMZ, proxys, ataques típicos y cómo defenderse.' });
+MOD({ id: 'lab', name: 'Laboratorio Linux: comandos', short: 'Linux Lab', c: 'li', desc: 'ip, ping, tcpdump, Wireshark, ss, dig, curl, nc, nmap, namespaces… construyendo y analizando comunicaciones paso a paso.' });
+MOD({ id: 'fw', name: 'Firewall en Linux', short: 'Firewall', c: 'or', desc: 'iptables, nftables, ufw y firewalld: bloquear, permitir, NAT, port forwarding y depuración.' });
+MOD({ id: 'ej', name: 'Ejemplos reales', short: 'Ejemplo', c: 'ye', desc: 'Una serie solo de ejemplos: situaciones del día a día y de empresa explicadas paso a paso.' });
+MOD({ id: 'pro', name: 'Trabajar en redes', short: 'Pro', c: 'vi', desc: 'Herramientas, documentación, certificaciones y lo que se espera de un técnico de redes.' });
