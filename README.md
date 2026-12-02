@@ -24,4 +24,4 @@ Una serie de 197 vídeos cortos en vertical (Reels, Shorts y TikTok) para aprend
 
 ## Cómo está hecho
 
-Todas las animaciones son HTML y SVG generados por código, controladas con la Web Animations API. Cada short se renderiza fotograma a fotograma con Playwright y ffmpeg. La narración se genera con Piper (voz es_ES) y cada escena se sincroniza con su frase.
+Todas las animaciones son HTML y SVG generados por código, controladas con la Web Animations API. Cada short se renderiza fotograma a fotograma con Playwright y ffmpeg. La narración usa una voz neuronal en castellano (es-ES-AlvaroNeural, vía edge-tts) a 48 kHz, normalizada a -14 LUFS, y cada escena se sincroniza con su frase.
